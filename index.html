@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- the GitHub App's tokens are in this page: no script but the app's own, and nothing sent anywhere but GitHub's API (and the one
      form, the GitHub App's manifest, to github.com) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action https://github.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' blob: data:; media-src blob:; object-src 'none'; base-uri 'none'; form-action https://github.com">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2eee6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
@@ -195,6 +195,7 @@
       <span class="kbar-sep" aria-hidden="true"></span>
       <button data-cmd="undo" title="元に戻す" aria-label="元に戻す"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button data-cmd="redo" title="やり直す" aria-label="やり直す"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><span class="kbar-sep" aria-hidden="true"></span><button data-view title="プレビュー" aria-label="プレビュー"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></button>
     </div>
+    <audio id="speak-audio" preload="auto" hidden></audio>
     <input type="range" id="speak-seek" class="speak-seek" min="0" max="0" value="0" step="1" title="読み上げの位置（動かすと、その段落から読む）" aria-label="読み上げの位置" hidden>
     <footer class="paper-foot">
       <span id="save-state" class="muted"></span>

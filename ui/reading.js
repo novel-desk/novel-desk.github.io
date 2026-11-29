@@ -146,7 +146,12 @@ export const stopReading = () => {
 /** @param {Desk} d */
 export function wireReading(d) {
   desk = d;
-  wireSpeech({ text: () => area().value, title: () => /** @type {HTMLInputElement} */ ($('episode-title')).value, next: () => goEpisode(1, false, 'Y', true) });
+  wireSpeech({
+    text: () => area().value,
+    title: () => /** @type {HTMLInputElement} */ ($('episode-title')).value,
+    nextPath: () => desk.neighbor(1)?.path ?? '',
+    next: () => goEpisode(1, false, 'Y', true),
+  });
   $('prev-episode').addEventListener('click', () => void goEpisode(-1));
   $('next-episode').addEventListener('click', () => void goEpisode(1));
   $('toggle-preview').addEventListener('click', () => void togglePreview());
