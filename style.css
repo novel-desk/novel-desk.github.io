@@ -397,6 +397,10 @@ html { overscroll-behavior-x: none; }
 }
 /* 読み上げ: 読んでいる段落を薄い画面の色で塗る（B10） */
 .preview .speaking { background: var(--accent-soft); border-radius: 4px; }
+/* 音声ファイルを読み込んでいる間: 停止のボタンを点滅させる（動きを減らす設定では薄くするだけ） */
+#speak.loading { animation: speak-loading 1.2s ease-in-out infinite; }
+@keyframes speak-loading { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { #speak.loading { animation: none; opacity: .6; } }
 /* 読み上げの位置のつまみ: 本文の下、状態の欄の上に横いっぱい */
 .speak-seek { display: block; width: calc(100% - 32px); margin: 4px 16px 0; accent-color: var(--accent); }
 .speak-seek[hidden] { display: none; }

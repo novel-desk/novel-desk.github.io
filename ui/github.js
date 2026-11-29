@@ -86,6 +86,36 @@ export async function lastChange(repo, branch, path) {
 export const treeFiles = (repo, tree) => getJson(`/repos/${repoPath(repo)}/git/trees/${tree}?recursive=1`);
 /** @param {string} repo @param {string} sha @returns {Promise<string>} its content, base64 */
 export const blob = async (repo, sha) => (await getJson(`/repos/${repoPath(repo)}/git/blobs/${sha}`)).content;
+// a large blob's bytes (a sound: up to 100 MB), sent as they are rather than in base64 (the raw media type of the Git
+// blobs API), with how much has come told as it comes (`total` 0: GitHub did not say)
+/** @param {string} repo @param {string} sha @param {(got: number, total: number) => void} told @returns {Promise<Uint8Array>} */
+export async function rawBlob(repo, sha, told) {
+  const res = await request(`/repos/${repoPath(repo)}/git/blobs/${sha}`, { headers: { Accept: 'application/vnd.github.raw+json' } });
+  const total = Number(res.headers.get('Content-Length')) || 0;
+  if (!res.body) return new Uint8Array(await res.arrayBuffer());
+  const reader = res.body.getReader();
+  /** @type {Uint8Array[]} */
+  const chunks = [];
+  let got = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      got += value.length;
+      told(got, total);
+    }
+  } catch {
+    throw new GitHubError('GitHub からの読み込みが途中で切れました（オフラインかもしれません）', 0);
+  }
+  const all = new Uint8Array(got);
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.length;
+  }
+  return all;
+}
 // the commits of a branch that changed a file, the newest first (500 at most)
 /** @param {string} repo @param {string} branch @param {string} path @returns {Promise<any[]>} */
 export async function commitsOf(repo, branch, path) {
