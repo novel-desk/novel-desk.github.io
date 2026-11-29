@@ -392,3 +392,5 @@ html { overscroll-behavior-x: none; }
 @media (max-width: 760px) {
   #save-state { white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
 }
+/* 読み上げ: 読んでいる段落を薄い画面の色で塗る（B10） */
+.preview .speaking { background: var(--accent-soft); border-radius: 4px; }
