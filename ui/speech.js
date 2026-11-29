@@ -72,8 +72,18 @@ function mark() {
   el.classList.add('speaking');
   p.scrollTop += scrollToSaid(el.getBoundingClientRect(), p.getBoundingClientRect());
 }
+// 読み上げの位置のつまみ: 読んでいる段落の位置を示し、動かすとその段落から読む（読んでいないときは、そこから読み始める）
+function showSeek() {
+  const s = /** @type {HTMLInputElement} */ ($('speak-seek'));
+  const n = speaking() ? parts.length : spokenParts(preview.text()).length;
+  s.max = String(Math.max(n - 1, 0));
+  s.value = String(speaking() ? Math.min(at, Math.max(n - 1, 0)) : 0);
+}
 // the preview drawn again (the work read again, the episode moved to): the line said marked there
-export const markAgain = () => mark();
+export const markAgain = () => {
+  mark();
+  if (!$('speak-seek').hidden) showSeek();
+};
 
 // the wait between one part ended and the next (ms): Safari leaves out a part started at once after one ended
 // (PhET's utterance-queue waits 125 ms, found too short below that)
@@ -84,6 +94,7 @@ function sayNext(r) {
   if (r !== run) return;
   if (at >= parts.length) return void goOn(r);
   mark();
+  showSeek();
   const u = new SpeechSynthesisUtterance(parts[at].text);
   u.lang = 'ja-JP';
   u.rate = rate;
@@ -119,11 +130,11 @@ async function goOn(r) {
 }
 // said from the top of the episode open. Called in the press of the button: Safari on the iPhone says only what is
 // started in a press (the next ones then follow on)
-export function startSpeaking() {
+export function startSpeaking(from = 0) {
   stopSpeaking();
   run = ++runs;
   parts = spokenParts(preview.text());
-  at = 0;
+  at = Math.max(0, Math.min(from, parts.length - 1));
   showButton();
   sayNext(run);
 }
@@ -141,6 +152,8 @@ export function stopSpeaking() {
 export const showSpeak = on => {
   $('speak').hidden = !on || !synth();
   $('speak-rate').hidden = $('speak').hidden;
+  $('speak-seek').hidden = $('speak').hidden;
+  if (!$('speak').hidden) showSeek();
 };
 
 /** @param {Preview} p */
@@ -149,5 +162,8 @@ export function wireSpeech(p) {
   showButton();
   showRate();
   $('speak-rate').addEventListener('click', nextRate);
+  $('speak-seek').addEventListener('change', e =>
+    startSpeaking(Number(/** @type {HTMLInputElement} */ (e.target).value)),
+  );
   $('speak').addEventListener('click', () => (speaking() ? stopSpeaking() : startSpeaking()));
 }
