@@ -30,6 +30,28 @@ let at = 0;
 let saying = null;
 export const speaking = () => run !== 0;
 
+// 読み上げの速さ: 押すたびに次の速さへ。この端末に覚える。読んでいる途中で変えると、次の段落から効く
+const RATES = [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 0.75];
+let rate = 1;
+try {
+  const kept = Number(localStorage.getItem('speechRate'));
+  if (RATES.includes(kept)) rate = kept;
+} catch {
+  // (no storage: the usual speed)
+}
+function showRate() {
+  $('speak-rate').textContent = `${rate}倍`;
+}
+function nextRate() {
+  rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+  try {
+    localStorage.setItem('speechRate', String(rate));
+  } catch {
+    // (no storage: kept until the page is closed)
+  }
+  showRate();
+}
+
 function showButton() {
   const b = $('speak'),
     face = speakFace(speaking());
@@ -64,6 +86,7 @@ function sayNext(r) {
   mark();
   const u = new SpeechSynthesisUtterance(parts[at].text);
   u.lang = 'ja-JP';
+  u.rate = rate;
   const voice = voiceOf(synth().getVoices());
   if (voice) u.voice = voice;
   u.onend = () => {
@@ -117,11 +140,14 @@ export function stopSpeaking() {
 /** @param {boolean} on */
 export const showSpeak = on => {
   $('speak').hidden = !on || !synth();
+  $('speak-rate').hidden = $('speak').hidden;
 };
 
 /** @param {Preview} p */
 export function wireSpeech(p) {
   preview = p;
   showButton();
+  showRate();
+  $('speak-rate').addEventListener('click', nextRate);
   $('speak').addEventListener('click', () => (speaking() ? stopSpeaking() : startSpeaking()));
 }
