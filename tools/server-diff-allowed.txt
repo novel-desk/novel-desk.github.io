@@ -114,3 +114,6 @@ B9 html + #ask-card
 B9 css + .ask-pick
 B9 css + .ask-pick button
 B9 css + .ask-pick button.on
+# B10. 作者が決めたもの: プレビューの読み上げ
+B10 html + #speak
+B10 css + .preview .speaking

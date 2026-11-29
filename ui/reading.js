@@ -21,6 +21,7 @@ import {
   wheelStep,
 } from '../lib/reading.js';
 import { $, busy } from './dom.js';
+import { markAgain, showSpeak, stopSpeaking, wireSpeech } from './speech.js';
 import { lineAtInBox, lineInBox, setPreviewButton } from './textbox.js';
 
 /**
@@ -41,6 +42,7 @@ export async function renderPreview() {
     next = desk.neighbor(1);
   const html = await busy('読み込んでいます…', desk.draw);
   pv().innerHTML = html + episodeNav(prev, next);
+  markAgain();
 }
 // the preview on or off, drawn
 /** @param {boolean} on */
@@ -48,6 +50,9 @@ function setReading(on) {
   pv().hidden = !on;
   area().hidden = on;
   setPreviewButton($('toggle-preview'), on);
+  // (読み上げ: with the preview only. DESK-EDIT-01)
+  showSpeak(on);
+  if (!on) stopSpeaking();
 }
 
 // the page slides: on along the way read (up for the next, down for the previous; sideways for a swipe)
@@ -56,10 +61,13 @@ let going = false;
 // so that its text is not seen as typed while its preview is drawn (DESK-OPS-05). Put in once drawn
 let staying = false;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-/** @param {number} d 1: the next, -1: the previous @param {boolean} [atEnd] @param {string} [axis] */
-export async function goEpisode(d, atEnd = false, axis = 'Y') {
+// True once moved, the preview drawn if it was on. 読み上げ goes on (`speaking`) only when it moves on itself; moved by
+// hand, it stops (DESK-EDIT-01)
+/** @param {number} d 1: the next, -1: the previous @param {boolean} [atEnd] @param {string} [axis] @param {boolean} [speaking] */
+export async function goEpisode(d, atEnd = false, axis = 'Y', speaking = false) {
   const ep = desk.neighbor(d);
-  if (!ep || going) return;
+  if (!ep || going) return false;
+  if (!speaking) stopSpeaking();
   going = true;
   const was = reading(),
     page = () => (was ? pv() : area());
@@ -76,7 +84,10 @@ export async function goEpisode(d, atEnd = false, axis = 'Y') {
       staying = false;
     }
     // (one that cannot be opened: shown as the episode opened shows it, in the text box)
-    if (!opened) return stopReading();
+    if (!opened) {
+      stopReading();
+      return false;
+    }
     if (was) {
       await renderPreview();
       setReading(true);
@@ -85,6 +96,7 @@ export async function goEpisode(d, atEnd = false, axis = 'Y') {
     const navTops = [...pv().querySelectorAll('.ep-nav')].map(nav => nav.getBoundingClientRect().top - pv().getBoundingClientRect().top);
     pv().scrollTop = scrollAfterMove({ atEnd, reading: was, navTops, height: pv().clientHeight });
     await move(page(), d * 25, 0, 240, 'ease-out');
+    return true;
   } finally {
     for (const el of [pv(), area()]) el.getAnimations().forEach(a => a.cancel());
     going = false;
@@ -134,6 +146,7 @@ export const stopReading = () => {
 /** @param {Desk} d */
 export function wireReading(d) {
   desk = d;
+  wireSpeech({ text: () => area().value, title: () => /** @type {HTMLInputElement} */ ($('episode-title')).value, next: () => goEpisode(1, false, 'Y', true) });
   $('prev-episode').addEventListener('click', () => void goEpisode(-1));
   $('next-episode').addEventListener('click', () => void goEpisode(1));
   $('toggle-preview').addEventListener('click', () => void togglePreview());
