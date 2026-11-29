@@ -397,3 +397,6 @@ html { overscroll-behavior-x: none; }
 }
 /* 読み上げ: 読んでいる段落を薄い画面の色で塗る（B10） */
 .preview .speaking { background: var(--accent-soft); border-radius: 4px; }
+/* 読み上げの位置のつまみ: 本文の下、状態の欄の上に横いっぱい */
+.speak-seek { display: block; width: calc(100% - 32px); margin: 4px 16px 0; accent-color: var(--accent); }
+.speak-seek[hidden] { display: none; }
