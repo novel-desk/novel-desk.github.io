@@ -390,7 +390,10 @@ html { overscroll-behavior-x: none; }
 /* 本文の下の状態（A2: 端末にためて送るので、サーバー版より長い「端末に保存済み（未送信）」などを出す）: iPhone の幅で
    ボタンの横に入らないときは 2 行にして、切らない */
 @media (max-width: 760px) {
-  #save-state { white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
+  #save-state { white-space: normal; line-height: 1.35; overflow-wrap: anywhere; min-width: 5em; }
+  /* 読み上げの速さのボタンを足しても、状態の字が 1 字ずつ折り返さないよう、右のボタンの余白を詰める */
+  .foot-tools button { padding: 2px 4px; }
+  #speak-rate { white-space: nowrap; }
 }
 /* 読み上げ: 読んでいる段落を薄い画面の色で塗る（B10） */
 .preview .speaking { background: var(--accent-soft); border-radius: 4px; }
