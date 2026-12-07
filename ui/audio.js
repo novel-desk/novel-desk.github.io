@@ -18,7 +18,7 @@ import { textAt } from './work.js';
 /** @typedef {{ path: string, mp3: string, json: string }} Sound an episode's sound: the blobs of its .mp3 and .json */
 /** @typedef {import('../lib/audio.js').Times} Times */
 
-export const player = () => /** @type {HTMLAudioElement} */ ($('speak-audio'));
+export const player = () => /** @type {HTMLAudioElement} */ (/** @type {unknown} */ ($('speak-audio')));
 
 // the sound of an episode, when the work has both its files (null: none, said by the browser's voice)
 /** @param {string} path @returns {Sound | null} */
@@ -26,9 +26,15 @@ export function soundOf(path) {
   if (!path) return null;
   const files = api.view().files;
   const p = audioPaths(path);
-  const mp3 = files[p.mp3]?.sha,
-    json = files[p.json]?.sha;
-  return mp3 && json ? { path, mp3, json } : null;
+  const directMp3 = files[p.mp3]?.sha,
+    directJson = files[p.json]?.sha;
+  if (directMp3 && directJson) return { path, mp3: directMp3, json: directJson };
+  if (p.chapMp3 && p.chapJson) {
+    const chapMp3 = files[p.chapMp3]?.sha,
+      chapJson = files[p.chapJson]?.sha;
+    if (chapMp3 && chapJson) return { path, mp3: chapMp3, json: chapJson };
+  }
+  return null;
 }
 // the sound of the episode open
 export const soundHere = () => soundOf(api.current());
@@ -77,7 +83,7 @@ async function timesOf(s) {
 function urlOf(sha, told) {
   let url = urls.get(sha);
   if (!url) {
-    const reading = bytesOf(sha, told).then(b => URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })));
+    const reading = bytesOf(sha, told).then(b => URL.createObjectURL(new Blob([/** @type {BlobPart} */ (/** @type {unknown} */ (b))], { type: 'audio/mpeg' })));
     urls.set(sha, reading);
     // (made, while it is still kept: keepSounds may have let it go meanwhile. One that could not be read is read again
     // next time)
