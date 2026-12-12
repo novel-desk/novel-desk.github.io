@@ -98,7 +98,7 @@ test('one button: the manifest and its state posted; the key kept, not extractab
   await page.goto('./');
   // (NFR-SEC-08: the one form the page may send goes to github.com; the rest of the policy as strict as before)
   expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toBe(
-    "default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action https://github.com",
+    "default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' blob: data:; media-src blob:; object-src 'none'; base-uri 'none'; form-action https://github.com",
   );
   await makeApp(page);
   await expect(page.locator('#episode-title')).toHaveValue('はじまり');

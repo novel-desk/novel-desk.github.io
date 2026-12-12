@@ -18,6 +18,8 @@ import {
   briefOf,
   changedEpisodes,
   changedKey,
+  copiedSaid,
+  copyFailedSaid,
   discardOff,
   discardSaid,
   discardStep,
@@ -274,6 +276,8 @@ function neighbor(d) {
 function showCounts() {
   const text = $('body').value;
   $('episode-chars').textContent = current ? n(charsOf(text)) : '0';
+  // (no episode open: nothing to copy)
+  $('copy-episode').disabled = !current;
   const w = work;
   // (both versions side by side: said there instead, as the server version's)
   $('save-state').textContent = footState({
@@ -454,6 +458,20 @@ async function snapshot(path, text, force) {
 async function snapshots(path) {
   const key = `snap:${/** @type {NonNullable<typeof work>} */ (work).repo}\n${path}`;
   return snaps.get(key) ?? (await store.get('prefs', key)) ?? [];
+}
+// 「この話をコピー」 (DESK-EDIT-03): the open episode's text as it is in the text box (the text written and not sent yet,
+// if any; the manuscript's Markdown, ruby and all, as カクヨム takes the same) put on the clipboard; said where it was
+// pressed. The clipboard is written to at once, in the press (Safari takes it only there)
+async function copyEpisode() {
+  const number = episodePaths().indexOf(current) + 1;
+  const title = titleAt(/** @type {NonNullable<ReturnType<typeof findEpisode>>} */ (findEpisode(current)).rel);
+  const text = $('body').value;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(copiedSaid({ number, title, chars: charsOf(text) }));
+  } catch (err) {
+    toast(copyFailedSaid({ number, title, error: /** @type {Error} */ (err).name }));
+  }
 }
 async function openHistory() {
   const w = /** @type {NonNullable<typeof work>} */ (work);
@@ -1279,7 +1297,7 @@ export async function open(r) {
   $('send-foot').hidden = true;
   $('save-state').textContent = '読み込み中…';
   // (the operations wait until the work is read: renderToc)
-  for (const id of ['add-episode', 'add-chapter', 'toggle-reorder', 'trash-episode', 'discard-desk', ...WORK_TOOLS]) $(id).disabled = true;
+  for (const id of ['add-episode', 'add-chapter', 'toggle-reorder', 'trash-episode', 'discard-desk', 'copy-episode', ...WORK_TOOLS]) $(id).disabled = true;
   $('work-title').value = r.full_name.split('/')[1];
   /** @type {Draft[]} */
   const kept = await store.all('drafts');
@@ -1420,6 +1438,7 @@ export function wire(on) {
   $('add-episode').addEventListener('click', () => void addEpisode());
   $('add-chapter').addEventListener('click', () => void addChapter());
   $('trash-episode').addEventListener('click', () => void trashEpisode());
+  $('copy-episode').addEventListener('click', () => void copyEpisode());
   $('toggle-reorder').addEventListener('click', () => {
     ordering = !ordering;
     renderToc();
