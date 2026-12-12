@@ -5,6 +5,7 @@ import {
   changedEpisodes,
   changedKey,
   copiedSaid,
+  copiedText,
   copyFailedSaid,
   discardOf,
   discardOff,
@@ -191,6 +192,18 @@ describe('desk', () => {
   });
   // DESK-EDIT-03: said where 「この話をコピー」 was pressed: which episode, how long (as the count under the title), or
   // why it did not go
+  // DESK-EDIT-03: what goes: the heading on the first line that is not blank, and the blank lines just after it, left
+  // out (カクヨム takes the title in a field of its own); headings further down, and an episode with none, kept
+  test('DESK-EDIT-03: copiedText: the heading at the top and the blank lines after it left out, the rest as it is', () => {
+    expect(copiedText('# 第1話　はじまり\n\n朝が来た。\n\n## 場面\n\n夜。\n')).toBe('朝が来た。\n\n## 場面\n\n夜。\n');
+    expect(copiedText('\n\n#第1話\n　\n\n|朝《あさ》が来た。\n')).toBe('|朝《あさ》が来た。\n');
+    expect(copiedText('# 第1話\r\n\r\n朝が来た。\r\n')).toBe('朝が来た。\r\n');
+    expect(copiedText('朝が来た。\n# 見出し\n')).toBe('朝が来た。\n# 見出し\n');
+    expect(copiedText('\n　朝が来た。\n')).toBe('\n　朝が来た。\n');
+    expect(copiedText('# 第1話\n\n')).toBe('');
+    expect(copiedText('\n\n')).toBe('\n\n');
+    expect(copiedText('')).toBe('');
+  });
   test('DESK-EDIT-03: copiedSaid, copyFailedSaid: the episode, how long, and why not', () => {
     expect(copiedSaid({ number: 3, title: 'はじまり', chars: 12345 })).toBe('第3話「はじまり」をコピーしました（12,345字）');
     expect(copyFailedSaid({ number: 2, title: '駅で', error: 'NotAllowedError' })).toBe(

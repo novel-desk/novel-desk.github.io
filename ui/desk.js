@@ -19,6 +19,7 @@ import {
   changedEpisodes,
   changedKey,
   copiedSaid,
+  copiedText,
   copyFailedSaid,
   discardOff,
   discardSaid,
@@ -460,12 +461,12 @@ async function snapshots(path) {
   return snaps.get(key) ?? (await store.get('prefs', key)) ?? [];
 }
 // 「この話をコピー」 (DESK-EDIT-03): the open episode's text as it is in the text box (the text written and not sent yet,
-// if any; the manuscript's Markdown, ruby and all, as カクヨム takes the same) put on the clipboard; said where it was
-// pressed. The clipboard is written to at once, in the press (Safari takes it only there)
+// if any; the manuscript's Markdown, ruby and all, as カクヨム takes the same), its heading left out (lib/desk.js
+// copiedText), put on the clipboard; said where it was pressed. The clipboard is written to at once, in the press (Safari takes it only there)
 async function copyEpisode() {
   const number = episodePaths().indexOf(current) + 1;
   const title = titleAt(/** @type {NonNullable<ReturnType<typeof findEpisode>>} */ (findEpisode(current)).rel);
-  const text = $('body').value;
+  const text = copiedText($('body').value);
   try {
     await navigator.clipboard.writeText(text);
     toast(copiedSaid({ number, title, chars: charsOf(text) }));
