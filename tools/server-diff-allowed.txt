@@ -117,3 +117,15 @@ B9 css + .ask-pick button.on
 # B10. 作者が決めたもの: プレビューの読み上げ
 B10 html + #speak
 B10 css + .preview .speaking
+B10 html + #speak-rate
+B10 html + #speak-seek
+B10 html + #speak-audio
+B10 css + @media (max-width: 760px) .foot-tools button
+B10 css + @media (max-width: 760px) #speak-rate
+B10 css + #speak.loading
+B10 css + @keyframes speak-loading 50%
+B10 css + @media (prefers-reduced-motion: reduce) #speak.loading
+B10 css + .speak-seek
+B10 css + .speak-seek[hidden]
+# B11. 作者が決めたもの: この話をコピー
+B11 html + #copy-episode

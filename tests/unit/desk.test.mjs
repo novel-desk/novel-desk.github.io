@@ -4,6 +4,8 @@ import {
   briefOf,
   changedEpisodes,
   changedKey,
+  copiedSaid,
+  copyFailedSaid,
   discardOf,
   discardOff,
   discardSaid,
@@ -185,6 +187,17 @@ describe('desk', () => {
     expect(discardSaid({ ...s, offline: true })).toBe(before);
     expect(discardSaid({ ...s, mode: 'off' })).toBe(
       `「はじまり」の書きかけを捨てて、この端末で前に読んだ版を出しました。同期しない設定のため、GitHub からは読み込んでいません${kept}`,
+    );
+  });
+  // DESK-EDIT-03: said where 「この話をコピー」 was pressed: which episode, how long (as the count under the title), or
+  // why it did not go
+  test('DESK-EDIT-03: copiedSaid, copyFailedSaid: the episode, how long, and why not', () => {
+    expect(copiedSaid({ number: 3, title: 'はじまり', chars: 12345 })).toBe('第3話「はじまり」をコピーしました（12,345字）');
+    expect(copyFailedSaid({ number: 2, title: '駅で', error: 'NotAllowedError' })).toBe(
+      '第2話「駅で」をコピーできませんでした（ブラウザーがクリップボードへの書き込みを許可しませんでした）',
+    );
+    expect(copyFailedSaid({ number: 2, title: '駅で', error: 'TypeError' })).toBe(
+      '第2話「駅で」をコピーできませんでした（このブラウザーではクリップボードに書き込めません）',
     );
   });
   test('neighborOf: the episode before or after the open one', () => {

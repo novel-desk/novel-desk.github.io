@@ -220,7 +220,10 @@ function heard(r, s, t, from) {
   showSession(
     { title: preview.title(), work: /** @type {HTMLInputElement} */ ($('work-title')).value },
     {
-      play: () => void player().play().catch(() => {}),
+      play: () =>
+        void player()
+          .play()
+          .catch(() => {}),
       pause: () => player().pause(),
       stop: () => stopSpeaking(),
       previoustrack: () => toParagraph(paragraphStep(at, -1, t.paragraphs.length)),
